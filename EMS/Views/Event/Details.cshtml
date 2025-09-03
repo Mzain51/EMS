@@ -1,0 +1,60 @@
+﻿@model EMS.Models.Event
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Event Details";
+    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+    var isRegistered = Model.Registrations?.Any(r => r.UserId == currentUserId) ?? false;
+}
+
+<h2>Event Details</h2>
+
+<p><strong>Title:</strong> @Model.Title</p>
+<p><strong>Description:</strong> @Model.Description</p>
+<p><strong>Location:</strong> @Model.Location</p>
+<p><strong>Date:</strong> @Model.Date.ToString("dd MMM yyyy")</p>
+
+<hr />
+
+@if (User.Identity.IsAuthenticated)
+{
+    @if (isRegistered)
+    {
+        <div class="alert alert-info">
+            You are already registered for this event!
+        </div>
+        // You could add a "Cancel Registration" button here
+    }
+    else
+    {
+        <form asp-controller="Registration" asp-action="Register" method="post">
+            <input type="hidden" name="eventId" value="@Model.Id" />
+            <button type="submit" class="btn btn-primary">Register</button>
+            @Html.AntiForgeryToken()
+        </form>
+    }
+}
+else
+{
+    <div class="alert alert-warning">
+        Please <a asp-area="Identity" asp-page="/Account/Login">log in</a> to register for this event.
+    </div>
+}
+
+<hr />
+
+<h3>Registrations</h3>
+@if (Model.Registrations != null && Model.Registrations.Any())
+{
+    <ul>
+        @foreach (var reg in Model.Registrations)
+        {
+            <li>@reg.UserId - @reg.Status</li>
+        }
+    </ul>
+}
+else
+{
+    <p>No registrations yet.</p>
+}
